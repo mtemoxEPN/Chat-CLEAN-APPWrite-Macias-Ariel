@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { VideoView, useVideoPlayer } from "expo-video";
 
 export default function RoomsScreen() {
   const { rooms, isLoading, createRoom, isCreating, createError } = useRooms();
@@ -25,6 +26,15 @@ export default function RoomsScreen() {
 
   const user = useAuthStore((s) => s.user);
   const isSeller = user?.role === "seller";
+
+  const player = useVideoPlayer(
+    "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260306_074215_04640ca7-042c-45d6-bb56-58b1e8a42489.mp4",
+    (p) => {
+      p.loop = true;
+      p.muted = true;
+      p.play();
+    }
+  );
 
   const handleCreate = () => {
     if (!roomName.trim() || isCreating) return;
@@ -80,8 +90,17 @@ export default function RoomsScreen() {
     );
   }
 
+
+
   return (
     <View style={styles.container}>
+      <VideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        nativeControls={false}
+      />
+      <View style={styles.videoOverlay} pointerEvents="none" />
       {/* Subheader */}
       <View style={styles.subheader}>
         <View>
@@ -206,13 +225,14 @@ export default function RoomsScreen() {
   );
 }
 
-const DARK = "#202A36";
-const GRAY_MID = "#6b7280";
-const GRAY_LIGHT = "#f3f4f6";
-const GRAY_300 = "#d1d5db";
+const DARK = "#000000";
+const ACCENT = "rgba(255,255,255,0.9)";
+const GRAY_MID = "rgba(255,255,255,0.45)";
+const GRAY_LIGHT = "#0a0a0a";
+const GRAY_300 = "rgba(255,255,255,0.1)";
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: GRAY_LIGHT },
+  container: { flex: 1, backgroundColor: "#000" },
 
   subheader: {
     flexDirection: "row",
@@ -220,15 +240,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 14,
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(255,255,255,0.04)",
     borderBottomWidth: 1,
-    borderBottomColor: GRAY_300,
+    borderBottomColor: "rgba(255,255,255,0.08)",
   },
   subheaderLabel: {
     fontSize: 10,
     fontWeight: "600",
-    color: GRAY_MID,
-    letterSpacing: 2,
+    color: "rgba(255,255,255,0.4)",
+    letterSpacing: 2.5,
   },
   subheaderCount: {
     fontSize: 12,
@@ -242,24 +262,26 @@ const styles = StyleSheet.create({
   },
 
   centered: { flex: 1, justifyContent: "center", alignItems: "center", gap: 8 },
-  loadingText: { color: GRAY_MID, fontSize: 14, marginTop: 8 },
-  emptyIcon: { fontSize: 32, color: GRAY_300, marginBottom: 8 },
-  emptyTitle: { fontSize: 18, fontWeight: "600", color: DARK },
-  emptySubtitle: { fontSize: 14, color: GRAY_MID },
+  loadingText: { color: "rgba(255,255,255,0.4)", fontSize: 14, marginTop: 8 },
+  emptyIcon: { fontSize: 32, color: "rgba(255,255,255,0.15)", marginBottom: 8 },
+  emptyTitle: { fontSize: 18, fontWeight: "300", color: "#fff", letterSpacing: -0.5 },
+  emptySubtitle: { fontSize: 14, color: "rgba(255,255,255,0.4)" },
 
   roomItem: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#fff",
+    backgroundColor: "transparent",
     gap: 14,
   },
   roomAvatar: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: DARK,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -269,63 +291,55 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   roomInfo: { flex: 1 },
-  roomName: { fontSize: 16, fontWeight: "600", color: DARK },
-  roomDate: { fontSize: 12, color: GRAY_MID, marginTop: 2 },
-  roomChevron: { fontSize: 22, color: GRAY_300, fontWeight: "300" },
-  separator: { height: 1, backgroundColor: GRAY_LIGHT, marginLeft: 78 },
+  roomName: { fontSize: 16, fontWeight: "400", color: "#fff", letterSpacing: -0.5 },
+  roomDate: { fontSize: 12, color: "rgba(255,255,255,0.35)", marginTop: 2 },
+  roomChevron: { fontSize: 22, color: "rgba(255,255,255,0.2)", fontWeight: "300" },
+  separator: { height: 1, backgroundColor: "rgba(255,255,255,0.06)", marginLeft: 78 },
 
   fab: {
     position: "absolute",
     right: 20,
     bottom: 28,
-    backgroundColor: DARK,
+    backgroundColor: "#fff",
     width: 56,
     height: 56,
     borderRadius: 28,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: DARK,
+    shadowColor: "#fff",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     shadowRadius: 12,
     elevation: 8,
   },
-  fabText: { color: "#fff", fontSize: 28, lineHeight: 32 },
+  fabText: { color: "#000", fontSize: 28, lineHeight: 32 },
 
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(0,0,0,0.8)",
     justifyContent: "flex-end",
     padding: 16,
   },
   dialog: {
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(15,15,15,0.97)",
     borderRadius: 24,
     padding: 28,
     marginBottom: 8,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
   },
   dialogLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: GRAY_MID,
-    letterSpacing: 2,
-    marginBottom: 8,
+    fontSize: 10, fontWeight: "600",
+    color: "rgba(255,255,255,0.35)", letterSpacing: 2, marginBottom: 8,
   },
   dialogTitle: {
-    fontSize: 32,
-    fontWeight: "400",
-    color: "#9ca3af",
-    letterSpacing: -1,
-    lineHeight: 36,
+    fontSize: 32, fontWeight: "300",
+    color: "rgba(255,255,255,0.35)", letterSpacing: -1, lineHeight: 36,
   },
   dialogTitleDark: {
-    fontSize: 32,
-    fontWeight: "600",
-    color: DARK,
-    letterSpacing: -1,
-    lineHeight: 36,
-    marginTop: -4,
-    marginBottom: 20,
+    fontSize: 32, fontWeight: "600",
+    color: "#fff", letterSpacing: -1, lineHeight: 36,
+    marginTop: -4, marginBottom: 20,
   },
   errorBox: {
     backgroundColor: "#fef2f2",
@@ -337,38 +351,47 @@ const styles = StyleSheet.create({
   },
   errorText: { color: "#dc2626", fontSize: 13 },
   dialogInput: {
-    borderWidth: 1.5,
-    borderColor: GRAY_300,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
     borderRadius: 12,
     padding: 14,
     fontSize: 15,
-    color: DARK,
-    marginBottom: 20,
-    backgroundColor: "#fafafa",
+    color: "#fff",
+    marginBottom: 12,
+    backgroundColor: "rgba(255,255,255,0.05)",
   },
   dialogActions: { flexDirection: "row", gap: 10 },
   dialogCancel: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 100,
-    backgroundColor: GRAY_300,
+    flex: 1, paddingVertical: 14, borderRadius: 100,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
     alignItems: "center",
   },
-  dialogCancelText: { color: "#374151", fontWeight: "500", fontSize: 15 },
+  dialogCancelText: { color: "rgba(255,255,255,0.7)", fontWeight: "500", fontSize: 15 },
   dialogCreate: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 100,
-    backgroundColor: DARK,
-    alignItems: "center",
+    flex: 1, paddingVertical: 14, borderRadius: 100,
+    backgroundColor: "#fff", alignItems: "center",
   },
-  dialogCreateText: { color: "#fff", fontWeight: "600", fontSize: 15 },
-  subheaderRole: { fontSize: 13, fontWeight: "600", color: DARK, marginTop: 2 },
+  dialogCreateText: { color: "#000", fontWeight: "600", fontSize: 15 },
+  subheaderRole: { fontSize: 13, fontWeight: "300", color: "rgba(255,255,255,0.7)", marginTop: 2 },
   roleBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100 },
-  roleBadgeSeller: { backgroundColor: "#fef3c7" },
-  roleBadgeClient: { backgroundColor: "#d1fae5" },
-  roleBadgeText: { fontSize: 13, fontWeight: "700", color: DARK },
+  roleBadgeSeller: {
+    backgroundColor: "rgba(245,158,11,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(245,158,11,0.4)",
+  },
+  roleBadgeClient: {
+    backgroundColor: "rgba(16,185,129,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(16,185,129,0.4)",
+  },
+  roleBadgeText: { fontSize: 13, fontWeight: "600", color: "#fff" },
   roomProduct: { fontSize: 12, color: "#6c63ff", marginTop: 2, fontWeight: "500" },
   roomPrice: { fontSize: 13, color: "#10b981", fontWeight: "700", marginTop: 1 },
-  roomAvatarProduct: { backgroundColor: "#6c63ff" },
+  roomAvatarProduct: { backgroundColor: "rgba(108,99,255,0.3)", borderColor: "rgba(108,99,255,0.5)" },
+  videoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    zIndex: 0,
+  }
 });

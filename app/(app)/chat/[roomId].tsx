@@ -17,6 +17,8 @@ import {
   View,
 } from "react-native";
 
+import { VideoView, useVideoPlayer } from "expo-video";
+
 export default function ChatScreen() {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
   const { messages, sendMessage, isLoading } = useChat(roomId);
@@ -25,6 +27,15 @@ export default function ChatScreen() {
   const [input, setInput] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const listRef = useRef<FlatList>(null);
+
+  const player = useVideoPlayer(
+    "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_171521_25968ba2-b594-4b32-aab7-f6b69398a6fa.mp4",
+    (p) => {
+      p.loop = true;
+      p.muted = true;
+      p.play();
+    }
+  );
 
   useEffect(() => {
     if (messages.length > 0) listRef.current?.scrollToEnd({ animated: true });
@@ -101,7 +112,7 @@ export default function ChatScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={DARK} />
+        <ActivityIndicator size="large" color="#fff" />
       </View>
     );
   }
@@ -112,6 +123,14 @@ export default function ChatScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={90}
     >
+      <VideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        nativeControls={false}
+      />
+      <View style={styles.videoOverlay} pointerEvents="none" />
+
       <FlatList
         ref={listRef}
         data={messages}
@@ -160,18 +179,22 @@ export default function ChatScreen() {
   );
 }
 
-const DARK = "#1a1f2e";
+const DARK = "#000";
 const ACCENT = "#6c63ff";
 const SELLER_CLR = "#f59e0b";
-const CLIENT_CLR = "#10b981";
-const GRAY_MID = "#6b7280";
-const GRAY_LIGHT = "#f8f9ff";
-const GRAY_300 = "#e5e7eb";
+const GRAY_MID = "rgba(255,255,255,0.4)";
+const GRAY_LIGHT = "#0a0a0a";
+const GRAY_300 = "rgba(255,255,255,0.1)";
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: GRAY_LIGHT },
+  container: { flex: 1, backgroundColor: "#000" },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: GRAY_LIGHT },
-  messagesList: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
+  messagesList: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+    zIndex: 1,
+  },
 
   // Filas de mensajes
   row: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
@@ -203,25 +226,20 @@ const styles = StyleSheet.create({
   sellerBubble: { backgroundColor: SELLER_CLR, borderBottomRightRadius: 4 },
   clientBubble: { backgroundColor: ACCENT, borderBottomRightRadius: 4 },
   otherBubble: {
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderBottomLeftRadius: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
   },
   avatarSeller: { backgroundColor: SELLER_CLR },
   avatarClient: { backgroundColor: ACCENT },
 
   author: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: GRAY_MID,
-    marginBottom: 4,
-    letterSpacing: 0.3,
+    fontSize: 11, fontWeight: "600",
+    color: "rgba(255,255,255,0.4)",
+    marginBottom: 4, letterSpacing: 0.3,
   },
-  msgText: { fontSize: 15, color: DARK, lineHeight: 20 },
+  msgText: { fontSize: 15, color: "#fff", lineHeight: 20 },
   msgTextOwn: { color: "#fff" },
   time: { fontSize: 10, color: "#9ca3af", marginTop: 4, alignSelf: "flex-end" },
   timeOwn: { color: "rgba(255,255,255,0.5)" },
@@ -238,40 +256,40 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(0,0,0,0.9)",
     borderTopWidth: 1,
-    borderTopColor: GRAY_300,
+    borderTopColor: "rgba(255,255,255,0.08)",
     gap: 8,
+    zIndex: 2
   },
   attachBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: GRAY_LIGHT,
-    justifyContent: "center",
-    alignItems: "center",
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    justifyContent: "center", alignItems: "center",
   },
-  attachIcon: { fontSize: 20, color: DARK },
+  attachIcon: { fontSize: 20, color: "rgba(255,255,255,0.7)" },
   input: {
     flex: 1,
-    borderWidth: 1.5,
-    borderColor: GRAY_300,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 8,
     maxHeight: 100,
     fontSize: 15,
-    color: DARK,
-    backgroundColor: GRAY_LIGHT,
+    color: "#fff",
+    backgroundColor: "rgba(255,255,255,0.06)",
   },
   sendBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: DARK,
-    justifyContent: "center",
-    alignItems: "center",
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: "#fff",
+    justifyContent: "center", alignItems: "center",
   },
-  sendBtnOff: { backgroundColor: GRAY_300 },
-  sendIcon: { color: "#fff", fontSize: 18, fontWeight: "600" },
+  sendBtnOff: { backgroundColor: "rgba(255,255,255,0.1)" },
+  sendIcon: { color: "#000", fontSize: 18, fontWeight: "600" },
+  videoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.70)",
+    zIndex: 0,
+  }
 });

@@ -12,218 +12,290 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { VideoView, useVideoPlayer } from "expo-video";
 
 export default function RegisterScreen() {
-    const [email, setEmail]       = useState("");
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [username, setUsername] = useState("");
-    const [role, setRole]         = useState<"seller" | "client">("client");
+    const [role, setRole] = useState<"seller" | "client">("client");
     const [focusedField, setFocusedField] = useState<string | null>(null);
-    const { register, isLoading, error }  = useAuth();
+    const { register, isLoading, error } = useAuth();
+    const player = useVideoPlayer(
+        "https://stream.mux.com/NcU3HlHeF7CUL86azTTzpy3Tlb00d6iF3BmCdFslMJYM.m3u8",
+        (p) => {
+            p.loop = true;
+            p.muted = true;
+            p.play();
+        }
+    );
 
     return (
-        <KeyboardAvoidingView
-            style={styles.root}
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-        >
-            <ScrollView
-                contentContainerStyle={styles.scroll}
-                keyboardShouldPersistTaps="handled"
-            >
-                {/* Header */}
-                <View style={styles.header}>
-                    <View style={styles.logoContainer}>
-                        <Text style={styles.logoIcon}>🛍</Text>
-                    </View>
-                    <Text style={styles.brand}>ShopChat</Text>
-                    <Text style={styles.tagline}>MARKETPLACE · REAL TIME</Text>
-                </View>
+        <View style={styles.root}>
+            <VideoView
+                player={player}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                nativeControls={false}
+            />
+            <View style={styles.overlay} pointerEvents="none" />
+            <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+                <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
 
-                {/* Card */}
-                <View style={styles.card}>
-                    <Text style={styles.titleLight}>Crear</Text>
-                    <Text style={styles.titleDark}>cuenta.</Text>
-                    <Text style={styles.subtitle}>Elige cómo quieres participar.</Text>
-
-                    {error && (
-                        <View style={styles.errorBox}>
-                            <Text style={styles.errorText}>⚠ {error}</Text>
-                        </View>
-                    )}
-
-                    {/* Selector de rol */}
-                    <Text style={styles.label}>SOY UN</Text>
-                    <View style={styles.roleContainer}>
-                        <TouchableOpacity
-                            style={[styles.roleBtn, role === "client" && styles.roleBtnActive]}
-                            onPress={() => setRole("client")}
-                            activeOpacity={0.8}
-                        >
-                            <Text style={styles.roleIcon}>🛒</Text>
-                            <Text style={[styles.roleLabel, role === "client" && styles.roleLabelActive]}>
-                                Cliente
-                            </Text>
-                            <Text style={[styles.roleDesc, role === "client" && styles.roleDescActive]}>
-                                Hago preguntas
-                            </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={[styles.roleBtn, role === "seller" && styles.roleBtnActive]}
-                            onPress={() => setRole("seller")}
-                            activeOpacity={0.8}
-                        >
-                            <Text style={styles.roleIcon}>🏪</Text>
-                            <Text style={[styles.roleLabel, role === "seller" && styles.roleLabelActive]}>
-                                Vendedor
-                            </Text>
-                            <Text style={[styles.roleDesc, role === "seller" && styles.roleDescActive]}>
-                                Vendo productos
-                            </Text>
-                        </TouchableOpacity>
+                    <View style={styles.header}>
+                        <Text style={styles.brand}>ShopChat</Text>
+                        <Text style={styles.tagline}>MARKETPLACE · REAL TIME</Text>
                     </View>
 
-                    <View style={styles.form}>
-                        <View style={styles.fieldGroup}>
-                            <Text style={styles.label}>USUARIO</Text>
-                            <TextInput
-                                style={[styles.input, focusedField === "username" && styles.inputFocused]}
-                                placeholder="sin espacios"
-                                placeholderTextColor="#9ca3af"
-                                value={username}
-                                onChangeText={setUsername}
-                                autoCapitalize="none"
-                                onFocus={() => setFocusedField("username")}
-                                onBlur={() => setFocusedField(null)}
-                            />
+                    <View style={styles.card}>
+                        <Text style={styles.titleLight}>Crear</Text>
+                        <Text style={styles.titleDark}>cuenta.</Text>
+                        <Text style={styles.subtitle}>Elige cómo quieres participar.</Text>
+
+                        {error && (
+                            <View style={styles.errorBox}>
+                                <Text style={styles.errorText}>⚠ {error}</Text>
+                            </View>
+                        )}
+
+                        <Text style={styles.label}>SOY UN</Text>
+                        <View style={styles.roleContainer}>
+                            <TouchableOpacity
+                                style={[styles.roleBtn, role === "client" && styles.roleBtnActive]}
+                                onPress={() => setRole("client")}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.roleIcon}>🛒</Text>
+                                <Text style={[styles.roleLabel, role === "client" && styles.roleLabelActive]}>Cliente</Text>
+                                <Text style={styles.roleDesc}>Hago preguntas</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.roleBtn, role === "seller" && styles.roleBtnActive]}
+                                onPress={() => setRole("seller")}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.roleIcon}>🏪</Text>
+                                <Text style={[styles.roleLabel, role === "seller" && styles.roleLabelActive]}>Vendedor</Text>
+                                <Text style={styles.roleDesc}>Vendo productos</Text>
+                            </TouchableOpacity>
                         </View>
 
-                        <View style={styles.fieldGroup}>
-                            <Text style={styles.label}>EMAIL</Text>
-                            <TextInput
-                                style={[styles.input, focusedField === "email" && styles.inputFocused]}
-                                placeholder="tu@email.com"
-                                placeholderTextColor="#9ca3af"
-                                value={email}
-                                onChangeText={setEmail}
-                                autoCapitalize="none"
-                                keyboardType="email-address"
-                                onFocus={() => setFocusedField("email")}
-                                onBlur={() => setFocusedField(null)}
-                            />
-                        </View>
+                        <View style={styles.form}>
+                            <View style={styles.fieldGroup}>
+                                <Text style={styles.label}>USUARIO</Text>
+                                <TextInput
+                                    style={[styles.input, focusedField === "username" && styles.inputFocused]}
+                                    placeholder="sin espacios"
+                                    placeholderTextColor="rgba(255,255,255,0.3)"
+                                    value={username}
+                                    onChangeText={setUsername}
+                                    autoCapitalize="none"
+                                    onFocus={() => setFocusedField("username")}
+                                    onBlur={() => setFocusedField(null)}
+                                />
+                            </View>
+                            <View style={styles.fieldGroup}>
+                                <Text style={styles.label}>EMAIL</Text>
+                                <TextInput
+                                    style={[styles.input, focusedField === "email" && styles.inputFocused]}
+                                    placeholder="tu@email.com"
+                                    placeholderTextColor="rgba(255,255,255,0.3)"
+                                    value={email}
+                                    onChangeText={setEmail}
+                                    autoCapitalize="none"
+                                    keyboardType="email-address"
+                                    onFocus={() => setFocusedField("email")}
+                                    onBlur={() => setFocusedField(null)}
+                                />
+                            </View>
+                            <View style={styles.fieldGroup}>
+                                <Text style={styles.label}>CONTRASEÑA</Text>
+                                <TextInput
+                                    style={[styles.input, focusedField === "password" && styles.inputFocused]}
+                                    placeholder="mín. 6 caracteres"
+                                    placeholderTextColor="rgba(255,255,255,0.3)"
+                                    value={password}
+                                    onChangeText={setPassword}
+                                    secureTextEntry
+                                    onFocus={() => setFocusedField("password")}
+                                    onBlur={() => setFocusedField(null)}
+                                />
+                            </View>
 
-                        <View style={styles.fieldGroup}>
-                            <Text style={styles.label}>CONTRASEÑA</Text>
-                            <TextInput
-                                style={[styles.input, focusedField === "password" && styles.inputFocused]}
-                                placeholder="mín. 6 caracteres"
-                                placeholderTextColor="#9ca3af"
-                                value={password}
-                                onChangeText={setPassword}
-                                secureTextEntry
-                                onFocus={() => setFocusedField("password")}
-                                onBlur={() => setFocusedField(null)}
-                            />
-                        </View>
+                            <TouchableOpacity
+                                style={[styles.btnPrimary, isLoading && styles.btnDisabled]}
+                                onPress={() => register({ email, password, username, role })}
+                                disabled={isLoading}
+                                activeOpacity={0.85}
+                            >
+                                {isLoading
+                                    ? <ActivityIndicator color="#000" />
+                                    : <Text style={styles.btnPrimaryText}>Crear Cuenta</Text>
+                                }
+                            </TouchableOpacity>
 
-                        <TouchableOpacity
-                            style={[styles.btnPrimary, isLoading && styles.btnDisabled]}
-                            onPress={() => register({ email, password, username, role })}
-                            disabled={isLoading}
-                            activeOpacity={0.85}
-                        >
-                            {isLoading ? (
-                                <ActivityIndicator color="#fff" />
-                            ) : (
-                                <Text style={styles.btnPrimaryText}>Crear Cuenta</Text>
-                            )}
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={styles.btnSecondary} activeOpacity={0.7}>
-                            <Link href="/(auth)/login" style={styles.btnSecondaryText}>
-                                Ya tengo cuenta
+                            <Link href="/(auth)/login" asChild>
+                                <TouchableOpacity style={styles.btnSecondary} activeOpacity={0.7}>
+                                    <Text style={styles.btnSecondaryText}>Ya tengo cuenta</Text>
+                                </TouchableOpacity>
                             </Link>
-                        </TouchableOpacity>
+                        </View>
                     </View>
-                </View>
 
-                <Text style={styles.footer}>Seguro · Privado · Tiempo Real</Text>
-            </ScrollView>
-        </KeyboardAvoidingView>
+                    <Text style={styles.footer}>Seguro · Privado · Tiempo Real</Text>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </View>
     );
 }
 
-const DARK       = "#1a1f2e";
-const ACCENT     = "#6c63ff";
-const SELLER     = "#f59e0b";
-const CLIENT     = "#10b981";
-const GRAY_MID   = "#6b7280";
+const DARK = "#1a1f2e";
+const ACCENT = "#6c63ff";
+const SELLER = "#f59e0b";
+const CLIENT = "#10b981";
+const GRAY_MID = "#6b7280";
 const GRAY_LIGHT = "#f8f9ff";
-const GRAY_300   = "#e5e7eb";
+const GRAY_300 = "#e5e7eb";
 
 const styles = StyleSheet.create({
-    root:   { flex: 1, backgroundColor: GRAY_LIGHT },
-    scroll: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 48 },
-
-    header:        { alignItems: "center", marginBottom: 32 },
-    logoContainer: {
-        width: 64, height: 64, borderRadius: 20,
-        backgroundColor: ACCENT,
-        justifyContent: "center", alignItems: "center",
-        marginBottom: 12,
+    root: { flex: 1, backgroundColor: "#000" },
+    flex: { flex: 1 },
+    overlay: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: "rgba(0,0,0,0.55)",
+        zIndex: 1,
     },
-    logoIcon: { fontSize: 30 },
-    brand:    { fontSize: 26, fontWeight: "700", color: DARK, letterSpacing: -0.5 },
-    tagline:  { fontSize: 10, fontWeight: "600", color: GRAY_MID, letterSpacing: 3, marginTop: 4 },
+    scroll: {
+        flexGrow: 1,
+        justifyContent: "center",
+        paddingHorizontal: 24,
+        paddingVertical: 48,
+        zIndex: 2,
+    },
+
+    header: { alignItems: "center", marginBottom: 40 },
+    brand: {
+        fontSize: 32,
+        fontWeight: "300",
+        color: "#fff",
+        letterSpacing: -1.5,
+    },
+    tagline: {
+        fontSize: 10,
+        fontWeight: "600",
+        color: "rgba(255,255,255,0.45)",
+        letterSpacing: 4,
+        marginTop: 6,
+    },
 
     card: {
-        backgroundColor: "#fff",
-        borderRadius: 28,
+        backgroundColor: "rgba(0, 0, 0, 0.36)",
+        borderRadius: 24,
         padding: 28,
-        shadowColor: ACCENT,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.12,
-        shadowRadius: 24,
-        elevation: 8,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.12)",
     },
 
-    titleLight: { fontSize: 38, fontWeight: "400", color: "#c4c9d4", letterSpacing: -1.5, lineHeight: 42 },
-    titleDark:  { fontSize: 38, fontWeight: "700", color: DARK,      letterSpacing: -1.5, lineHeight: 42, marginTop: -4 },
-    subtitle:   { fontSize: 14, color: GRAY_MID, marginTop: 6, marginBottom: 20 },
+    titleLight: {
+        fontSize: 40,
+        fontWeight: "300",
+        color: "rgba(255,255,255,0.45)",
+        letterSpacing: -1.5,
+        lineHeight: 44,
+    },
+    titleDark: {
+        fontSize: 40,
+        fontWeight: "600",
+        color: "#fff",
+        letterSpacing: -1.5,
+        lineHeight: 44,
+        marginTop: -4,
+    },
+    subtitle: {
+        fontSize: 14,
+        color: "rgba(255,255,255,0.45)",
+        marginTop: 8,
+        marginBottom: 28,
+    },
 
-    errorBox:  { backgroundColor: "#fef2f2", borderRadius: 12, padding: 12, marginBottom: 16, borderLeftWidth: 3, borderLeftColor: "#ef4444" },
-    errorText: { color: "#dc2626", fontSize: 13 },
+    errorBox: {
+        backgroundColor: "rgba(239,68,68,0.15)",
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 16,
+        borderLeftWidth: 3,
+        borderLeftColor: "#ef4444",
+    },
+    errorText: { color: "#ef4444", fontSize: 13 },
 
-    label: { fontSize: 10, fontWeight: "700", color: GRAY_MID, letterSpacing: 2, marginBottom: 10 },
+    form: { gap: 16 },
+    fieldGroup: { gap: 6 },
+    label: {
+        fontSize: 10,
+        fontWeight: "600",
+        color: "rgba(255,255,255,0.45)",
+        letterSpacing: 2,
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.12)",
+        borderRadius: 14,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        fontSize: 15,
+        color: "#fff",
+        backgroundColor: "rgba(255,255,255,0.06)",
+    },
+    inputFocused: {
+        borderColor: "rgba(255,255,255,0.4)",
+        backgroundColor: "rgba(255,255,255,0.1)",
+    },
 
-    roleContainer: { flexDirection: "row", gap: 12, marginBottom: 20 },
+    btnPrimary: {
+        backgroundColor: "#fff",
+        borderRadius: 100,
+        paddingVertical: 16,
+        alignItems: "center",
+        marginTop: 8,
+    },
+    btnDisabled: { opacity: 0.5 },
+    btnPrimaryText: { color: "#000", fontWeight: "600", fontSize: 15, letterSpacing: -0.3 },
+
+    btnSecondary: {
+        borderRadius: 100,
+        paddingVertical: 15,
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.15)",
+        backgroundColor: "rgba(255,255,255,0.04)",
+    },
+    btnSecondaryText: { color: "rgba(255,255,255,0.8)", fontWeight: "500", fontSize: 15 },
+
+    footer: {
+        textAlign: "center",
+        marginTop: 32,
+        fontSize: 11,
+        color: "rgba(255,255,255,0.25)",
+        letterSpacing: 3,
+        fontWeight: "500",
+    },
+    keyboardView: {
+        flex: 1,
+        zIndex: 2,
+    },
+    roleContainer: { flexDirection: "row", gap: 12, marginBottom: 20, marginTop: 4 },
     roleBtn: {
         flex: 1, borderRadius: 16, padding: 16,
-        alignItems: "center", borderWidth: 2,
-        borderColor: GRAY_300, backgroundColor: "#fafafa",
+        alignItems: "center", borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.1)",
+        backgroundColor: "rgba(255,255,255,0.04)",
     },
-    roleBtnActive: { borderColor: ACCENT, backgroundColor: "#f0effe" },
-    roleIcon:  { fontSize: 28, marginBottom: 6 },
-    roleLabel: { fontSize: 14, fontWeight: "600", color: GRAY_MID },
-    roleLabelActive: { color: ACCENT },
-    roleDesc:  { fontSize: 11, color: "#9ca3af", marginTop: 2 },
-    roleDescActive: { color: ACCENT },
-
-    form:       { gap: 14 },
-    fieldGroup: { gap: 6 },
-    input: {
-        borderWidth: 1.5, borderColor: GRAY_300, borderRadius: 14,
-        paddingHorizontal: 16, paddingVertical: 14,
-        fontSize: 15, color: DARK, backgroundColor: "#fafafa",
+    roleBtnActive: {
+        borderColor: "rgba(255,255,255,0.5)",
+        backgroundColor: "rgba(255,255,255,0.1)",
     },
-    inputFocused: { borderColor: ACCENT, backgroundColor: "#fff" },
-
-    btnPrimary:     { backgroundColor: ACCENT, borderRadius: 100, paddingVertical: 16, alignItems: "center", marginTop: 6 },
-    btnDisabled:    { opacity: 0.6 },
-    btnPrimaryText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-    btnSecondary:   { borderRadius: 100, paddingVertical: 14, alignItems: "center", backgroundColor: GRAY_300 },
-    btnSecondaryText: { color: "#374151", fontWeight: "500", fontSize: 15 },
-
-    footer: { textAlign: "center", marginTop: 28, fontSize: 11, color: "#9ca3af", letterSpacing: 2, fontWeight: "500" },
+    roleIcon: { fontSize: 28, marginBottom: 6 },
+    roleLabel: { fontSize: 14, fontWeight: "600", color: "rgba(255,255,255,0.5)" },
+    roleLabelActive: { color: "#fff" },
+    roleDesc: { fontSize: 11, color: "rgba(255,255,255,0.3)", marginTop: 2 },
 });
