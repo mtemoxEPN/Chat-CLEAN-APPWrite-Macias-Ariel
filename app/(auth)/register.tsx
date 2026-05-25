@@ -161,7 +161,6 @@ export default function RegisterScreen() {
                                                 { email, password, username, role },
                                                 {
                                                     onSuccess: () => setEmailSent(true),
-                                                    onError: () => setEmailSent(true), // siempre muestra la pantalla de éxito
                                                 }
                                             );
                                         }}

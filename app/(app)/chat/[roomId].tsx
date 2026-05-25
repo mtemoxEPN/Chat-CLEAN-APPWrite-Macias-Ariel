@@ -1,7 +1,7 @@
 import { useAuthStore } from "@features/auth/presentation/store/authStore";
 import { Message } from "@features/chat/domain/entities/Message";
 import { useChat } from "@features/chat/presentation/hooks/useChat";
-import { pickAndUploadImage } from "@shared/infrastructure/supabase/StorageService";
+import { pickAndUploadImage } from "@shared/infrastructure/appwrite/StorageService";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
