@@ -6,14 +6,14 @@ import { SupabaseAuthRepository } from "@features/auth/infrastructure/repositori
 import { useAuthStore } from "../store/authStore";
 
 type RegisterDto = {
-    email:    string;
+    email: string;
     password: string;
     username: string;
-    role:     "seller" | "client";
+    role: "seller" | "client";
 };
 
-const authRepo       = new SupabaseAuthRepository();
-const loginUseCase   = new LoginUseCase(authRepo);
+const authRepo = new SupabaseAuthRepository();
+const loginUseCase = new LoginUseCase(authRepo);
 const registerUseCase = new RegisterUseCase(authRepo);
 
 export function useAuth() {
@@ -33,6 +33,7 @@ export function useAuth() {
         mutationFn: ({ email, password, username, role }: RegisterDto) =>
             registerUseCase.execute(email, password, username, role),
         onSuccess: (user) => {
+            if ((user as any).needsVerification) return; // la UI lo maneja
             setUser(user);
             router.replace("/(app)");
         },
@@ -49,10 +50,10 @@ export function useAuth() {
 
     return {
         user,
-        login:     loginMutation.mutate,
-        register:  registerMutation.mutate,
+        login: loginMutation.mutate,
+        register: registerMutation.mutate,
         logout,
         isLoading: loginMutation.isPending || registerMutation.isPending,
-        error:     loginMutation.error?.message ?? registerMutation.error?.message ?? null,
+        error: loginMutation.error?.message ?? registerMutation.error?.message ?? null,
     };
 }

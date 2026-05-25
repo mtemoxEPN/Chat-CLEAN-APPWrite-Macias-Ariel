@@ -34,6 +34,9 @@ export class SupabaseAuthRepository implements IAuthRepository {
         if (error) throw error;
         if (!data.user) throw new Error("No se pudo crear el usuario");
 
+        // ✅ Si el email necesita verificación, data.session es null
+        const needsVerification = !data.session;
+
         const { error: profileError } = await supabase
             .from("profiles")
             .upsert(
@@ -41,6 +44,17 @@ export class SupabaseAuthRepository implements IAuthRepository {
                 { onConflict: "id" }
             );
         if (profileError) throw new Error(profileError.message);
+
+        // ✅ Lanzamos un error especial que la UI puede detectar
+        if (needsVerification) {
+            return {
+                id: data.user.id,
+                email: data.user.email!,
+                username,
+                role,
+                needsVerification: true,   // ← señal de éxito, no de fallo
+            };
+        }
 
         return {
             id: data.user.id,
